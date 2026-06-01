@@ -1,0 +1,7 @@
+{
+  "Records": [
+    {
+      "body": "{\"deviceId\":\"esp32-1\",\"ts\":1234567890,\"alert\":{\"type\":\"TEMP_HIGH\",\"value\":38}}"
+    }
+  ]
+}

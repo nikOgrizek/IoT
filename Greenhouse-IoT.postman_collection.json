@@ -1,0 +1,520 @@
+{
+  "info": {
+    "_postman_id": "greenhouse-iot-collection",
+    "name": "Greenhouse IoT API",
+    "description": "Serverless IoT sistem za spremljanje rastlinjaka",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Secret123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    let jsonData = pm.response.json();",
+                  "    pm.environment.set(\"auth_token\", jsonData.token);",
+                  "    console.log(\"Token shranjen:\", jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Secret123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9100/profile",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9100/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sensors",
+      "item": [
+        {
+          "name": "Post Sensor Data - Normal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"esp32-1\",\n  \"temperature\": 25,\n  \"humidity\": 65,\n  \"soilMoisture\": 50,\n  \"light\": 500\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/sensor-data",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "sensor-data"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Post Sensor Data - HIGH TEMP ALERT 🔥",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"esp32-1\",\n  \"temperature\": 38,\n  \"humidity\": 40,\n  \"soilMoisture\": 30,\n  \"light\": 500\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/sensor-data",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "sensor-data"
+              ]
+            },
+            "description": "Temperatura > 35°C → Discord alarm"
+          },
+          "response": []
+        },
+        {
+          "name": "Post Sensor Data - LOW HUMIDITY ALERT 💧",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"esp32-1\",\n  \"temperature\": 28,\n  \"humidity\": 15,\n  \"soilMoisture\": 40,\n  \"light\": 450\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/sensor-data",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "sensor-data"
+              ]
+            },
+            "description": "Vlaga < 30% → Discord alarm"
+          },
+          "response": []
+        },
+        {
+          "name": "Post Sensor Data - LOW SOIL MOISTURE ALERT 🌱",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"esp32-1\",\n  \"temperature\": 26,\n  \"humidity\": 60,\n  \"soilMoisture\": 10,\n  \"light\": 480\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/sensor-data",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "sensor-data"
+              ]
+            },
+            "description": "Suho tlo < 25% → Discord alarm + zalivanje"
+          },
+          "response": []
+        },
+        {
+          "name": "Post Sensor Data - MULTIPLE ALERTS ⚠️",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"esp32-1\",\n  \"temperature\": 40,\n  \"humidity\": 20,\n  \"soilMoisture\": 5,\n  \"light\": 200\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/sensor-data",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "sensor-data"
+              ]
+            },
+            "description": "Tri alarmi hkrati!"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Get History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9100/history?deviceId=esp32-1&limit=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "deviceId",
+                  "value": "esp32-1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Prikaži zadnjih 10 meritev"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9100/statistics?deviceId=esp32-1&limit=50",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "statistics"
+              ],
+              "query": [
+                {
+                  "key": "deviceId",
+                  "value": "esp32-1"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Povprečne vrednosti za zadnjih 50 meritev"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Local Invocations",
+      "item": [
+        {
+          "name": "Invoke processSensorData (simulate DynamoDB stream)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Records\": [\n    {\n      \"eventName\": \"INSERT\",\n      \"dynamodb\": {\n        \"NewImage\": {\n          \"deviceId\": { \"S\": \"esp32-1\" },\n          \"ts\": { \"N\": \"{{ts}}\" },\n          \"temperature\": { \"N\": \"38\" },\n          \"humidity\": { \"N\": \"40\" },\n          \"soilMoisture\": { \"N\": \"30\" },\n          \"light\": { \"N\": \"500\" }\n        }\n      }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/2015-03-31/functions/processSensorData/invocations",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "2015-03-31",
+                "functions",
+                "processSensorData",
+                "invocations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invoke sendAlerts (simulate SQS message)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Records\": [\n    {\n      \"body\": \"{\\\"deviceId\\\":\\\"esp32-1\\\",\\\"ts\\\":1234567890,\\\"alert\\\":{\\\"type\\\":\\\"TEMP_HIGH\\\",\\\"value\\\":38}}\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9100/2015-03-31/functions/sendAlerts/invocations",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9100",
+              "path": [
+                "2015-03-31",
+                "functions",
+                "sendAlerts",
+                "invocations"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+    ,
+    {
+      "name": "Alerts",
+      "item": [
+        {
+          "name": "Send Discord Webhook (embed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"embeds\": [\n    {\n      \"title\": \"🔥 Greenhouse Alert\",\n      \"color\": 16711680,\n      \"fields\": [\n        { \"name\": \"Device ID\", \"value\": \"esp32-1\", \"inline\": true },\n        { \"name\": \"Alert Type\", \"value\": \"TEMP_HIGH\", \"inline\": true },\n        { \"name\": \"Value\", \"value\": \"38\", \"inline\": true }\n      ],\n      \"timestamp\": \"2026-05-31T00:00:00.000Z\"\n    }\n  ],\n  \"username\": \"Greenhouse Monitor\",\n  \"avatar_url\": \"https://cdn-icons-png.flaticon.com/512/3050/3050159.png\"\n}"
+            },
+            "url": {
+              "raw": "{{discord_webhook}}",
+              "host": [
+                "{{discord_webhook}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invoke sendAlerts (lambda port)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Records\": [\n    {\n      \"body\": \"{\\\"deviceId\\\":\\\"esp32-1\\\",\\\"ts\\\":1234567890,\\\"alert\\\":{\\\"type\\\":\\\"TEMP_HIGH\\\",\\\"value\\\":38}}\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9101/2015-03-31/functions/greenhouse-iot-dev-sendAlerts/invocations",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9101",
+              "path": [
+                "2015-03-31",
+                "functions",
+                "greenhouse-iot-dev-sendAlerts",
+                "invocations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invoke processSensorData (lambda port)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Records\": [\n    {\n      \"eventName\": \"INSERT\",\n      \"dynamodb\": {\n        \"NewImage\": {\n          \"deviceId\": { \"S\": \"esp32-1\" },\n          \"ts\": { \"N\": \"{{ts}}\" },\n          \"temperature\": { \"N\": \"38\" },\n          \"humidity\": { \"N\": \"40\" },\n          \"soilMoisture\": { \"N\": \"30\" },\n          \"light\": { \"N\": \"500\" }\n        }\n      }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:9101/2015-03-31/functions/greenhouse-iot-dev-processSensorData/invocations",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9101",
+              "path": [
+                "2015-03-31",
+                "functions",
+                "greenhouse-iot-dev-processSensorData",
+                "invocations"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

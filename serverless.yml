@@ -1,0 +1,176 @@
+service: greenhouse-iot
+
+frameworkVersion: "3"
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: eu-central-1
+  stage: ${opt:stage, 'dev'}
+  timeout: 60
+  memorySize: 512
+  environment:
+    JWT_SECRET: ${env:JWT_SECRET, "dev-secret"}
+    USERS_TABLE: ${self:service}-users-${sls:stage}
+    SENSOR_TABLE: ${self:service}-sensor-${sls:stage}
+    LOGS_TABLE: ${self:service}-logs-${sls:stage}
+    ALERTS_QUEUE_URL:
+      Ref: AlertsQueue
+    DYNAMODB_ENDPOINT: ${env:DYNAMODB_ENDPOINT, "http://localhost:8000"}
+    SQS_ENDPOINT: ${env:SQS_ENDPOINT, "http://localhost:9324"}
+    DISCORD_WEBHOOK_URL: ${env:DISCORD_WEBHOOK_URL, ""}
+    USE_REAL_DYNAMODB: ${env:USE_REAL_DYNAMODB, 'false'}
+    TEMP_HIGH: ${env:TEMP_HIGH, "35"}
+    HUMID_LOW: ${env:HUMID_LOW, "30"}
+    SOIL_LOW: ${env:SOIL_LOW, "25"}
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 9100
+    lambdaPort: 9101
+    requestIdHeader: requestId
+    noAuth: true
+
+functions:
+  register:
+    handler: src/handlers/auth.register
+    events:
+      - httpApi:
+          path: /register
+          method: post
+  login:
+    handler: src/handlers/auth.login
+    events:
+      - httpApi:
+          path: /login
+          method: post
+  profile:
+    handler: src/handlers/auth.profile
+    events:
+      - httpApi:
+          path: /profile
+          method: get
+  logout:
+    handler: src/handlers/auth.logout
+    events:
+      - httpApi:
+          path: /logout
+          method: post
+
+  ingestSensorData:
+    handler: src/handlers/sensors.ingestSensorData
+    events:
+      - httpApi:
+          path: /sensor-data
+          method: post
+
+  history:
+    handler: src/handlers/analytics.history
+    events:
+      - httpApi:
+          path: /history
+          method: get
+
+  statistics:
+    handler: src/handlers/analytics.statistics
+    events:
+      - httpApi:
+          path: /statistics
+          method: get
+
+
+  processSensorData:
+    handler: src/handlers/sensors.processSensorData
+    events:
+      - stream:
+          type: dynamodb
+          arn:
+            Fn::GetAtt:
+              - SensorTable
+              - StreamArn
+          startingPosition: TRIM_HORIZON
+
+  sendAlerts:
+    handler: src/handlers/alerts.sendAlerts
+    events:
+      - sqs:
+          arn:
+            Fn::GetAtt:
+              - AlertsQueue
+              - Arn
+          batchSize: 1
+
+  checkThresholds:
+    handler: src/handlers/schedules.checkThresholds
+    events:
+      - schedule: rate(5 minutes)
+
+  monitorLogs:
+    handler: src/handlers/logs.monitorLogs
+    events:
+      - schedule: rate(10 minutes)
+
+resources:
+  Resources:
+    UsersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.USERS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S
+          - AttributeName: email
+            AttributeType: S
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: EmailIndex
+            KeySchema:
+              - AttributeName: email
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+
+    SensorTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.SENSOR_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: deviceId
+            AttributeType: S
+          - AttributeName: ts
+            AttributeType: N
+        KeySchema:
+          - AttributeName: deviceId
+            KeyType: HASH
+          - AttributeName: ts
+            KeyType: RANGE
+        StreamSpecification:
+          StreamViewType: NEW_IMAGE
+
+    LogsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.LOGS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: logId
+            AttributeType: S
+          - AttributeName: createdAt
+            AttributeType: N
+        KeySchema:
+          - AttributeName: logId
+            KeyType: HASH
+          - AttributeName: createdAt
+            KeyType: RANGE
+
+    AlertsQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: ${self:service}-alerts-${sls:stage}

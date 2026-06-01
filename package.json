@@ -1,0 +1,26 @@
+{
+  "name": "greenhouse-iot-serverless",
+  "version": "1.0.0",
+  "description": "Serverless IoT greenhouse monitoring",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "serverless offline start",
+    "emulators:up": "docker compose up -d",
+    "emulators:down": "docker compose down",
+    "create:resources": "node scripts/create-resources.js",
+    "start:dev": "npm run emulators:up && npm run create:resources && dotenv -e .env -- npx serverless offline --stage dev",
+    "stop:dev": "npm run emulators:down"
+  },
+  "dependencies": {
+    "aws-sdk": "^2.1531.0",
+    "axios": "^1.6.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "serverless": "^3.38.0",
+    "serverless-offline": "^13.3.2",
+    "dotenv-cli": "^7.0.0"
+  }
+}
